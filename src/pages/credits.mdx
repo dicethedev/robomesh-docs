@@ -1,0 +1,62 @@
+# Open-source credits [The robots and projects RoboMesh builds on]
+
+RoboMesh stands on work that other people share freely. Thank you to everyone who builds and looks after these projects.
+
+:::note
+These are independent projects. They do not endorse RoboMesh, and are not partners of it. Names and trademarks belong to their owners.
+:::
+
+## Robots and agents in the app
+
+You can add a simulated version of each of these under **Robots → Add a robot or agent → Open-source**. RoboMesh plays its part in your browser: the project's own code does not run there, and the 3D models are our own drawings.
+
+| Project | Made by | What it is | Licence |
+| --- | --- | --- | --- |
+| [SO-101](https://github.com/TheRobotStudio/SO-ARM100) | The Robot Studio | A 3D-printable desktop robot arm, designed with Hugging Face | Apache-2.0 |
+| [Open Source Rover](https://github.com/nasa-jpl/open-source-rover) | NASA JPL | A six-wheel rover you build yourself, based on the ones on Mars | Apache-2.0 |
+| [Crazyflie](https://github.com/bitcraze/crazyflie-firmware) | Bitcraze | Firmware for a palm-sized quadcopter | GPL-3.0 |
+| [OpenBot](https://github.com/ob-f/OpenBot) | OpenBot project | A small vehicle with a phone as its brain | MIT |
+| [TurtleBot 4](https://github.com/turtlebot/turtlebot4) | TurtleBot | A learning robot for ROS 2 | Apache-2.0 |
+| [ROSA](https://github.com/nasa-jpl/rosa) | NASA JPL | An AI agent for operating ROS robots in plain language | Apache-2.0 |
+| [ROS MCP Server](https://github.com/robotmcp/ros-mcp-server) | robotmcp | Connects AI models to robots | Apache-2.0 |
+| [OpenHands](https://github.com/OpenHands/OpenHands) | OpenHands | A coding agent you can host yourself | MIT |
+
+The other robots in the app, such as Atlas-7, Forge and Nimbus, are our own made-up characters.
+
+## Behind Turtle-1 and the ROS 2 connector
+
+| Project | What we use it for | Licence |
+| --- | --- | --- |
+| [turtlesim](https://github.com/ros/ros_tutorials) | The simulated robot behind [Turtle-1](/connect/turtle-1) | BSD |
+| [ROS 2](https://github.com/ros2/ros2) | The robot software that the connector talks to | Differs by package |
+| [rosbridge](https://github.com/RobotWebTools/rosbridge_suite) | The bridge between ROS 2 and the connector | BSD-3-Clause |
+| [Nav2](https://github.com/ros-navigation/navigation2) | Plans and drives the route on real robots | Differs by package |
+
+## Behind the drone connector
+
+| Project | What we use it for | Licence |
+| --- | --- | --- |
+| [PX4](https://github.com/PX4/PX4-Autopilot) | Autopilot, real or simulated | BSD-3-Clause |
+| [ArduPilot](https://github.com/ArduPilot/ardupilot) | Another autopilot the connector is made to work with | GPL-3.0 |
+| [MAVSDK](https://github.com/mavlink/MAVSDK) and [MAVSDK-Python](https://github.com/mavlink/MAVSDK-Python) | Sends the flight commands | BSD-3-Clause |
+| [Gazebo](https://github.com/gazebosim/gz-sim) | The world the simulated drone flies in | Apache-2.0 |
+| [px4-gazebo-headless](https://github.com/JonasVautherin/px4-gazebo-headless) | Runs PX4 and Gazebo in Docker, by Jonas Vautherin | Apache-2.0 |
+
+## Agents and protocols
+
+| Project | What we use it for | Licence |
+| --- | --- | --- |
+| [Agent2Agent](https://github.com/a2aproject/A2A) and its [Python SDK](https://github.com/a2aproject/a2a-python) | The [A2A connector](/connect/a2a) and its sample agent | Apache-2.0 |
+| [Model Context Protocol](https://github.com/modelcontextprotocol/modelcontextprotocol) | The [MCP server](/reference/mcp) | Apache-2.0 and MIT |
+| [OM1](https://github.com/OpenMind/OM1) | The idea behind the simulated OM1 fleet. The project is now archived | MIT |
+
+## This website and the 3D scenes
+
+- [Vocs](https://github.com/wevm/vocs) builds these docs (MIT).
+- [Three.js](https://github.com/mrdoob/three.js) draws the robots on the RoboMesh site (MIT).
+
+## Something wrong or missing?
+
+Licences were checked on 25 December 2026. Each project's own page has the final word.
+
+If you look after one of these projects and want a credit changed or removed, [open an issue](https://github.com/Daveboycyber/robomesh/issues).

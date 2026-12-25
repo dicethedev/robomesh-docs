@@ -1,0 +1,58 @@
+# PX4 and ArduPilot [Drones, through MAVSDK]
+
+For each job it wins, the connector takes off, flies to the point, holds there, then returns and lands.
+
+:::note
+We have checked this connector with the PX4 simulator. We have not confirmed it on a physical drone yet.
+:::
+
+## Try it in the simulator
+
+You need Docker, Python and the [RoboMesh code](/introduction/quickstart#connect-an-agent). From the `robomesh` folder:
+
+```bash
+python3 -m venv connectors/px4/.venv
+connectors/px4/.venv/bin/pip install mavsdk
+docker compose -f connectors/docker-compose.yml up px4
+```
+
+In another terminal, with RoboMesh running:
+
+```bash
+PYTHON=connectors/px4/.venv/bin/python ROBOMESH_URL=http://localhost:3000 AGENT_KIND=simulator npm run connector:px4
+```
+
+Then post a flight from a third terminal:
+
+```bash
+ROBOMESH_URL=http://localhost:3000 npm run post-task -- "Inspect the roof 25m north 10m west at 12m" aerial 2
+```
+
+## Use a real drone
+
+Set `MAVSDK_URL` to its link, such as `serial:///dev/ttyUSB0:57600` or `udpin://0.0.0.0:14540`, and `AGENT_KIND` to `device`.
+
+:::danger
+Fly only where it is legal and safe, with a pilot ready to take over. The connector checks price, range and height. It knows nothing about airspace, people or weather.
+:::
+
+## Where it flies
+
+The job title says where, in metres from home: "Inspect the roof 40m north 20m west at 15m". You can also name places in a file, and set `PLACES_FILE` to it:
+
+```json [places.json]
+{ "roof": { "north": 40, "east": 20, "alt": 15 } }
+```
+
+## Settings
+
+| Name | Default | Use |
+| --- | --- | --- |
+| `MAVSDK_URL` | `udpin://0.0.0.0:14540` | The link to the drone |
+| `PYTHON` | `python3` | A Python that has `mavsdk` |
+| `BASE_PI`, `PI_PER_M` | `0.3`, `0.005` | Price: a base, plus an amount for each metre there and back |
+| `MAX_RANGE_M` | `300` | It does not bid on points further than this |
+| `DEFAULT_ALT` | `15` | Height in metres when the job does not say |
+| `HOLD_S` | `5` | Seconds to stay at the point |
+
+It never bids on a flight above 120 metres. The [settings every connector shares](/connect/write-a-connector#shared-settings) work here too.

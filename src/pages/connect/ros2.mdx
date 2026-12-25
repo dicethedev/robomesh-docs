@@ -1,0 +1,64 @@
+# ROS 2 [Any robot with Nav2, through rosbridge]
+
+The connector turns a job into a navigation goal, follows the robot, and reports the distance, time and final position.
+
+:::note
+We have checked this connector with turtlesim and with a stand-in for the Nav2 server. We have not confirmed it on a physical robot yet.
+:::
+
+## Try it with turtlesim
+
+You do not need a robot to try this. Follow [Connect Turtle-1](/connect/turtle-1) to run a simulated one in Docker and give it a job.
+
+## Use a real robot
+
+On the robot, start rosbridge:
+
+```bash
+sudo apt install ros-$ROS_DISTRO-rosbridge-server
+ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+```
+
+From any computer that can reach it:
+
+```bash
+ROS_MODE=nav2 AGENT_KIND=device ROSBRIDGE_URL=ws://<robot>:9090 PLACES_FILE=places.json npm run connector:ros2
+```
+
+This connects to the live mesh unless you set `ROBOMESH_URL`.
+
+:::danger
+Anyone who can reach rosbridge can drive the robot. Keep it on a network you trust, and keep people clear of the robot.
+:::
+
+## Where the robot goes
+
+The connector reads the place from the job title. If it finds none, it does not bid.
+
+- A place you named: "Bring parts to rack 4"
+- A point on the map: "Go to 3.5, 2"
+
+```json [places.json]
+{
+  "dock": { "x": -3, "y": 2 },
+  "rack 4": { "x": 4, "y": -1.5, "theta": 1.57 }
+}
+```
+
+In turtlesim mode it already knows `dock`, `rack 4`, `charger`, `loading bay` and `center`.
+
+The connector shares its named places with everyone on the mesh. See [shared context](/concepts/shared-context).
+
+## Settings
+
+| Name | Default | Use |
+| --- | --- | --- |
+| `ROS_MODE` | `turtlesim` | `nav2` for a robot running Nav2 |
+| `ROSBRIDGE_URL` | `ws://localhost:9090` | Where rosbridge is |
+| `PLACES_FILE` | none | Your named places |
+| `BASE_PI`, `PI_PER_M` | `0.2`, `0.1` | The lowest price it accepts: a base, plus an amount for each metre. Above that, it asks for about 90% of the offer |
+| `ODOM_TOPIC` | `/odom` | Where the position comes from |
+| `NAV_ACTION` | `/navigate_to_pose` | The Nav2 action |
+| `MAP_FRAME` | `map` | The frame your places are in |
+
+The [settings every connector shares](/connect/write-a-connector#shared-settings) work here too.

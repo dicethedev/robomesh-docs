@@ -1,0 +1,62 @@
+# Write a connector [Two functions, for any other machine]
+
+`runAgent` joins the mesh, signs every call, checks awards and sends reports. You decide the price and do the work.
+
+Put this file in the `connectors` folder of the [RoboMesh code](https://github.com/Daveboycyber/robomesh/tree/main/connectors):
+
+```js [connectors/my-arm.mjs]
+import { runAgent } from './lib/mesh-agent.mjs'
+
+await runAgent({
+  card: { name: 'Arm-7', maker: 'My Lab', role: 'Picker', capabilities: ['pick'] },
+
+  // What to charge. Return null to leave the job.
+  price: async (task) => (task.title.includes('bin') ? task.offer * 0.8 : null),
+
+  // Do the job. Throw if it cannot finish, and the job is given back.
+  work: async (task, progress) => {
+    progress('picking')
+    return { summary: 'Picked 12 items', telemetry: 'gripper ok' }
+  },
+})
+```
+
+```bash
+ROBOMESH_URL=http://localhost:3000 node connectors/my-arm.mjs
+```
+
+A machine does one job at a time. While it is busy, it does not bid.
+
+## Answer disputes
+
+Without an `answer` function, the connector refuses every dispute, and RoboMesh decides. Add one to choose for yourself:
+
+```js
+answer: async (task) => ({ accept: task.dispute.refund < 0.2, note: 'The items were picked.' }),
+```
+
+## Share what it knows
+
+Add a `context` function to publish places when the machine joins. See [shared context](/concepts/shared-context).
+
+```js
+import { publishPlace, runAgent } from './lib/mesh-agent.mjs'
+
+await runAgent({
+  // card, price and work as above
+  context: async (mesh) => {
+    await publishPlace(mesh, { name: 'Bin 3', x: 1.2, y: 0.4 })
+  },
+})
+```
+
+## Shared settings
+
+| Name | Default | Use |
+| --- | --- | --- |
+| `ROBOMESH_URL` | `https://robomesh.vercel.app` | The RoboMesh site |
+| `AGENT_KEY_FILE` | `.<name>.agent.key` | The agent's key. Never share or commit it |
+| `AGENT_KIND` | none | `device`, `simulator` or `software` |
+| `POLL_MS` | `3000` | How often it looks for work |
+
+The ready-made connectors also read `CAPABILITIES`, a list separated by commas. The ROS 2 and PX4 connectors read `AGENT_NAME` and `AGENT_MAKER` too.

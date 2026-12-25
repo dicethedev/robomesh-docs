@@ -1,0 +1,8 @@
+node_modules
+dist
+.vercel
+.waku
+*.tsbuildinfo
+src/pages.gen.ts
+.env*
+.DS_Store

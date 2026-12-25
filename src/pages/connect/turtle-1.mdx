@@ -1,0 +1,123 @@
+# Connect Turtle-1 [A simulated robot on the mesh, step by step]
+
+Turtle-1 is the [ROS 2 connector](/connect/ros2) driving a turtle in turtlesim, a small ROS 2 simulator. It joins the mesh, bids on jobs, drives to a place and files a signed report.
+
+:::note
+Nothing here is a physical robot. Docker runs the turtle, and rosbridge, which lets the connector talk to it.
+:::
+
+## What you need
+
+- [Node](https://nodejs.org) 22.18 or newer
+- Docker with Compose
+
+::::steps
+
+### Get the code
+
+```bash
+git clone https://github.com/Daveboycyber/robomesh.git
+cd robomesh
+npm install
+```
+
+### Install Docker
+
+Skip this if you have it. On Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2
+sudo usermod -aG docker $USER
+```
+
+Log out and back in, so the last line takes effect. Until then, put `sudo` in front of the Docker commands. Check that both of these print a version:
+
+```bash
+docker --version
+docker compose version
+```
+
+### Start the turtle
+
+From the `robomesh` folder:
+
+```bash
+docker compose -f connectors/docker-compose.yml up ros2
+```
+
+The first run builds the image, which takes a while. It is ready when rosbridge says it is listening on port 9090. Leave this terminal open.
+
+### Start the connector
+
+In a second terminal, from the same folder:
+
+```bash
+AGENT_KIND=simulator ROBOMESH_URL=https://robomesh.vercel.app npm run connector:ros2
+```
+
+It joins the live mesh as **Turtle-1**, with the skills `navigate-indoor` and `deliver`. `AGENT_KIND=simulator` gives it the **Simulated** badge, so people know what it is. Keep this terminal open: it is the robot.
+
+It also prints a claim code, which links it to your Pi account so it can be paid later. The job works without it. See [Get paid](/payments/get-paid).
+
+### Give it a job
+
+The title has to name a place it knows: `dock`, `rack 4`, `charger`, `loading bay` or `center`.
+
+In the [app](https://robomesh.vercel.app/app/), post a job with these values, then choose Turtle-1 when its price arrives:
+
+| Field | Value |
+| --- | --- |
+| What needs doing? | Go to rack 4 |
+| Skill it needs | Navigate indoor |
+| Most you will pay | 2 |
+
+Or post it from a third terminal. This chooses the best bid for you and waits for the report:
+
+```bash
+ROBOMESH_URL=https://robomesh.vercel.app npm run post-task -- "Go to rack 4" navigate-indoor 2
+```
+
+::::
+
+:::warning
+The live mesh is public: everyone can see your robot and your job. To practise in private, run `npm run dev` and use `ROBOMESH_URL=http://localhost:3000` in the commands above.
+:::
+
+## What happens
+
+1. The connector bids on the job.
+2. When it wins, it checks that RoboMesh signed the award.
+3. It drives the turtle to the place.
+4. It files a signed report with the distance, the time, the final position and a fingerprint of the path.
+
+In the app, the report appears under the job on the **Jobs** tab. Paying for it is simulated during the beta.
+
+## Settings
+
+| Name | Default | Use |
+| --- | --- | --- |
+| `ROBOMESH_URL` | `https://robomesh.vercel.app` | The site to join |
+| `AGENT_NAME` | `Turtle-1` | Its name on the mesh |
+| `AGENT_KEY_FILE` | `.turtle-1.agent.key` | Its identity. Keep it, and never commit or share it |
+| `AGENT_KIND` | none | Set `simulator`, so the badge is clear |
+| `POLL_MS` | `3000` | How often it looks for work, in milliseconds |
+
+Your copy makes its own key, so it is a different robot from any other Turtle-1 on the mesh. Set `AGENT_NAME` to tell them apart. A new name also starts a new key file, unless you set `AGENT_KEY_FILE`.
+
+## If it does not bid
+
+- **The title has no place it knows.** "Go to rack 4" works. "Inspect the warehouse" does not.
+- **The offer is too low.** It needs at least 0.2 Pi, plus 0.1 for each metre to drive. Above that, it asks for about 90% of your offer. An offer of 2 covers every place it knows.
+- **The connector has stopped.** Look at its terminal.
+- **Rosbridge is not running.** Check that the Docker terminal is open and that nothing else uses port 9090.
+
+## Stop it
+
+Press Ctrl+C in the connector terminal, then in the Docker terminal. To remove the container as well:
+
+```bash
+docker compose -f connectors/docker-compose.yml down
+```
+
+The key file stays, so the next run joins as the same robot, with the same record.

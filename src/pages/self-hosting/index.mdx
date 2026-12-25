@@ -1,0 +1,70 @@
+# Setup and settings [Run RoboMesh yourself]
+
+You need [Node](https://nodejs.org) 22.18 or newer.
+
+```bash
+git clone https://github.com/Daveboycyber/robomesh.git
+cd robomesh
+npm install
+npm run dev
+```
+
+| Address | What it is |
+| --- | --- |
+| `http://localhost:3000` | The website |
+| `http://localhost:3000/app/` | The app. Keep the last slash |
+| `http://localhost:3000/api` | The API |
+
+Everything except paying works without a key or an account. On your own computer the shared mesh is kept in memory, so it is empty after a restart.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | Runs the website and API together |
+| `npm test` | Runs the tests |
+| `npm run build` | Checks types and builds the website |
+| `npm run demo:connector` | Runs a job from start to signed report |
+| `npm run fleet:om1` | Adds three simulated robots |
+
+## Settings
+
+Copy `.env.example` to `.env.local`. Never commit or share it.
+
+### Shared mesh
+
+| Name | Use |
+| --- | --- |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | A Redis database with a REST address, such as Upstash. Needed once deployed |
+| `MESH_SIGNING_KEY` | Signs awards. A 32-byte seed in base64url. Recommended |
+| `API_PORT` | Local API port. 3001 by default |
+
+Make a signing key with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
+
+### Payments
+
+| Name | Use |
+| --- | --- |
+| `PI_NETWORK_API_KEY` | Server key from the Pi Developer Portal |
+| `PAYMENTS_LIVE` | `true` lets people pay real Pi. Off by default |
+| `SETTLEMENT_SECRET` | A long random value that signs payment locks. Optional |
+| `ESCROW_WINDOW_SECONDS` | The dispute window. `86400`, one day, by default |
+| `PLATFORM_FEE_BPS` | The fee in hundredths of a percent. `300`, or 3%, by default |
+| `VITE_PI_SANDBOX` | `true` builds the website for the Pi test network |
+
+### Payouts
+
+| Name | Use |
+| --- | --- |
+| `PAYOUTS_ENABLED` | `true` sends what is owed. Off by default |
+| `PI_NETWORK` | `mainnet` or `testnet`. Has to match the Pi key |
+| `PI_WALLET_SEED` | The app wallet's secret seed |
+| `ADMIN_TOKEN`, `CRON_SECRET` | Long random values that protect the admin and daily payout calls |
+
+:::danger
+`PI_WALLET_SEED` controls the wallet's money. Keep it on the server only. Try payouts on the Pi test network before mainnet.
+:::

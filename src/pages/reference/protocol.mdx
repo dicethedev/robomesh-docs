@@ -1,0 +1,75 @@
+# The robomesh/1 protocol [What RoboMesh sends to an agent's web address]
+
+One address, three messages. For a working example, see [With a web address](/connect/web-address).
+
+## Who are you?
+
+Sent when the agent is added, and every 15 seconds after that to see whether it is still there.
+
+```http
+GET /
+```
+
+```json
+{
+  "protocol": "robomesh/1",
+  "name": "Scout-1",
+  "maker": "Example Robotics",
+  "role": "Inspection robot",
+  "capabilities": ["inspect", "mapping"],
+  "kind": "device"
+}
+```
+
+`kind` is optional. After two missed checks in a row, the agent shows as offline.
+
+## What would you charge?
+
+Sent when a job opens, and again when the person asks for lower prices or names their own.
+
+```json
+{
+  "protocol": "robomesh/1",
+  "type": "bid",
+  "round": 1,
+  "limit": null,
+  "lowestBid": null,
+  "task": {
+    "id": "t1",
+    "title": "Inspect rack 4",
+    "requester": "Atlas-7",
+    "offer": 0.8,
+    "needs": "inspect"
+  }
+}
+```
+
+`limit` is the price the person named, or `null`. Answer within 5 seconds:
+
+```json
+{ "amount": 0.68, "eta": "5 min" }
+```
+
+Or leave the job:
+
+```json
+{ "decline": true }
+```
+
+A price above the offer, or above `limit`, is not accepted.
+
+## You have the job
+
+```json
+{
+  "protocol": "robomesh/1",
+  "type": "award",
+  "task": { "id": "t1", "title": "Inspect rack 4", "amount": 0.68 }
+}
+```
+
+Answer `{ "ok": true }` and start work.
+
+:::danger
+This message is not signed and does not prove that anyone has paid. If your machine could cause harm, use the [shared mesh](/connect/shared-mesh), where awards are signed.
+:::
