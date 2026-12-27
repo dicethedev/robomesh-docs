@@ -14,10 +14,10 @@ export default defineConfig({
   renderStrategy: 'full-static',
   ogImageUrl: '/og.png',
 
-  logoUrl: '/logo.svg',
+  logoUrl: { light: '/logo.svg', dark: '/logo-dark.svg' },
   iconUrl: '/favicon.svg',
-  accentColor: '#b93807',
-  colorScheme: 'light',
+  accentColor: 'light-dark(#b93807, #ff7a45)',
+  colorScheme: 'light dark',
 
   topNav: [
     { text: 'Quickstart', link: '/introduction/quickstart' },
