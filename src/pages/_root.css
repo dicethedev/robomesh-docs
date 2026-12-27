@@ -2,23 +2,24 @@
 @import '@fontsource/poppins/500.css';
 @import '@fontsource/poppins/600.css';
 
-/* The RoboMesh colours: cream paper, black ink. Orange text is a darker orange, so it can be read on cream. */
+/* The RoboMesh colours: cream paper, black ink. Orange text is a darker orange, so it can be read on cream.
+   Each value is light-dark(light, dark). Dark mode is warm black with cream ink and a lighter orange. */
 :root {
   --vocs-font-family: 'Poppins', sans-serif;
-  --vocs-background-color-primary: #f3eee1;
-  --vocs-background-color-surface: #fcf9f1;
-  --vocs-background-color-surfaceMuted: #e8e0cd;
-  --vocs-background-color-surfaceTint: #ebe4d3;
-  --vocs-background-color-code-block: #fcf9f1;
-  --vocs-background-color-inline-code: #e8e0cd;
-  --vocs-text-color-primary: #1c1b18;
-  --vocs-text-color-secondary: #55524a;
-  --vocs-text-color-heading: #0a0a0a;
-  --vocs-color-note: #45423a;
-  --vocs-color-warning: #7a4a00;
-  --vocs-color-destructive: #9c1f10;
-  --vocs-border-color-primary: #d8cfba;
-  --vocs-border-color-secondary: #e2dac6;
+  --vocs-background-color-primary: light-dark(#f3eee1, #151411);
+  --vocs-background-color-surface: light-dark(#fcf9f1, #1e1c18);
+  --vocs-background-color-surfaceMuted: light-dark(#e8e0cd, #191814);
+  --vocs-background-color-surfaceTint: light-dark(#ebe4d3, #2a2721);
+  --vocs-background-color-code-block: light-dark(#fcf9f1, #1e1c18);
+  --vocs-background-color-inline-code: light-dark(#e8e0cd, #2a2721);
+  --vocs-text-color-primary: light-dark(#1c1b18, #e6dfcf);
+  --vocs-text-color-secondary: light-dark(#55524a, #aba493);
+  --vocs-text-color-heading: light-dark(#0a0a0a, #f8f3e6);
+  --vocs-color-note: light-dark(#45423a, #c4bca9);
+  --vocs-color-warning: light-dark(#7a4a00, #f0b454);
+  --vocs-color-destructive: light-dark(#9c1f10, #ff8a75);
+  --vocs-border-color-primary: light-dark(#d8cfba, #38342b);
+  --vocs-border-color-secondary: light-dark(#e2dac6, #2e2b24);
 }
 
 /* The floating "Ask AI" bar covers the text. "Copy page for AI" in the side column stays. */
