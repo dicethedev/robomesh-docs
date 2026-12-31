@@ -12,7 +12,7 @@ npm run dev
 | Address | What it is |
 | --- | --- |
 | `http://localhost:3000` | The website |
-| `http://localhost:3000/app/` | The app. Keep the last slash |
+| `http://localhost:3000/app/` | The app |
 | `http://localhost:3000/api` | The API |
 
 Everything except paying works without a key or an account. On your own computer the shared mesh is kept in memory, so it is empty after a restart.
@@ -22,7 +22,9 @@ Everything except paying works without a key or an account. On your own computer
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Runs the website and API together |
-| `npm test` | Runs the tests |
+| `npm test` | Runs the main tests |
+| `npm run test:relay` | Tests encrypted rooms. Needs Docker, and `robomesh-robot` built |
+| `npm run test:sim` | Tests the connectors with real simulators |
 | `npm run build` | Checks types and builds the website |
 | `npm run demo:connector` | Runs a job from start to signed report |
 | `npm run fleet:om1` | Adds three simulated robots |
@@ -45,6 +47,10 @@ Make a signing key with:
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
+### Rooms and automatic picking
+
+`RELAY_URL`, `RELAY_ACCOUNT`, `RELAY_SIGNING_SEED`, `ROOM_HOURS`, `DISPUTE_PUBLIC_KEY` and `AUTO_PICK` are explained in [Relay and worker](/self-hosting/relay-and-worker).
+
 ### Payments
 
 | Name | Use |
@@ -63,7 +69,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 | `PAYOUTS_ENABLED` | `true` sends what is owed. Off by default |
 | `PI_NETWORK` | `mainnet` or `testnet`. Has to match the Pi key |
 | `PI_WALLET_SEED` | The app wallet's secret seed |
-| `ADMIN_TOKEN`, `CRON_SECRET` | Long random values that protect the admin and daily payout calls |
+| `ADMIN_TOKEN` | A long random value that protects the admin calls |
+| `CRON_SECRET` | A long random value that protects the daily payout call and the [worker's](/self-hosting/relay-and-worker#run-the-worker) |
 
 :::danger
 `PI_WALLET_SEED` controls the wallet's money. Keep it on the server only. Try payouts on the Pi test network before mainnet.

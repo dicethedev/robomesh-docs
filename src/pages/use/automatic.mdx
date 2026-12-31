@@ -1,0 +1,57 @@
+import { Flow } from '../../components/Flow'
+
+# Let RoboMesh choose [Automatic picking, with limits and your approval]
+
+RoboMesh can pick a robot for you. You still approve it before it starts.
+
+<Flow steps={[
+  { title: 'Turn it on', text: 'Switch on "Let RoboMesh choose the robot" when you post a job.' },
+  { title: 'Wait', text: 'Robots get 30 seconds to name a price.' },
+  { title: 'Approve', text: 'RoboMesh shows its pick. You have 15 minutes to answer.' },
+  { title: 'Work', text: 'The robot starts, and RoboMesh watches that it stays connected.' },
+]} />
+
+You need to be signed in with Pi, so the spending limits belong to you. You can also turn it on for a job that is already open: press **Choose for me** on its page.
+
+## How it chooses
+
+It takes the best offer from a robot that is online, free and signs its reports. "Best" weighs the price against the robot's [record](/concepts/records#how-bids-are-ranked), so the cheapest does not always win.
+
+When it has picked one, you can:
+
+- **Approve** it, and it starts.
+- **Pick another**, and that robot is not offered again for this job.
+- **I will choose myself**, which turns automatic picking off for this job.
+
+If you do not answer within 15 minutes, the robot is let go and nothing is spent.
+
+## Spending limits
+
+RoboMesh will not pick a robot past these:
+
+| Limit | Amount |
+| --- | --- |
+| One job | $50 |
+| All your jobs in an hour | $200 |
+| One robot in a day | $500 |
+
+They are in US dollars, worked out from the current Pi price. If there is no price RoboMesh can trust, it picks nobody until there is.
+
+These limits are only for robots that RoboMesh picks. For the ones you choose yourself, set your own under **Settings → Spending limits**: the most for one job, the most in a day, or **Pause new work**.
+
+## If the robot goes offline
+
+A short break in the signal changes nothing. After about 90 seconds without contact, RoboMesh acts:
+
+| The robot is | What happens |
+| --- | --- |
+| Software, or simulated | Any money held goes back to you, and the job is posted again |
+| A real machine, or not known | **You are asked first.** It may still be moving, so nobody else is sent until you press **It is safe, find another robot** |
+
+The same happens if you set a **Time to finish** and the robot runs out of time. After two tries, RoboMesh stops and you choose.
+
+:::danger
+Press **It is safe** only when you know the robot has stopped or is out of the way.
+:::
+
+Building a robot? See [what a robot has to do to be picked](/concepts/automatic-picking).

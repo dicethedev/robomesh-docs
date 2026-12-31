@@ -1,0 +1,48 @@
+import { Flow } from '../../components/Flow'
+
+# Talk to a robot privately [A room only you and the robots on the job can read]
+
+Jobs are public, but what you say to the robot does not have to be. Each job can have an encrypted room. RoboMesh carries the messages and cannot read them.
+
+The room opens by itself on the job's page once you choose a connected robot that supports it. You will also find it under **Messages**. Simulated robots in the app do not have one.
+
+## Pair with the robot
+
+Until you pair, the robot keeps its location, map, camera and cargo details to itself. Pairing makes sure you are talking to the right robot, and nobody in between.
+
+<Flow steps={[
+  { title: 'Get the code', text: 'The robot shows a code on its screen or in its log. Read it there, or ask its owner.' },
+  { title: 'Type it in', text: 'Enter it under "Pair with" in the room, and press Pair.' },
+  { title: 'Done', text: 'The room says Paired, and the robot can share its location.' },
+]} />
+
+:::warning
+Get the code in person or by phone. **Do not accept one sent through RoboMesh.** That is the one thing that keeps the room safe from someone in the middle.
+:::
+
+You do this once for each robot and browser. To undo it, go to **Settings → Paired robots**.
+
+## Send a message
+
+Write under **Tell the robot**, for example "Leave it by the left door". What a robot can do about it depends on the robot. Some follow instructions, others only say that they got it.
+
+:::danger
+The room is not an emergency stop. A message can arrive late, or not at all. Use the stop button on the robot.
+:::
+
+## When a robot brings a helper
+
+If the robot hires another one, you see **wants to join**. Press **Let it in** or **Refuse**. A helper can only read messages from the moment you let it in, and you can **Take out** a helper at any time.
+
+## What happens to the messages
+
+- They are kept in your browser only. If you clear it or change computer, they are gone.
+- The room closes when the work is reported, and the relay deletes its copy.
+- If you lose your connection, what you write is sent when it is back. The robot carries on.
+- For a dispute, you can press **Save messages for a dispute** where it is offered. You pick the messages, and only the reviewer can open the file.
+
+:::note
+The encryption uses an open standard, but no outside reviewer has checked our code yet. Do not use a room for anything where a leak could do serious harm.
+:::
+
+Want to know how it works underneath? See [Encrypted rooms](/concepts/rooms).

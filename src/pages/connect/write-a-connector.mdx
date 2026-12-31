@@ -27,6 +27,25 @@ ROBOMESH_URL=http://localhost:3000 node connectors/my-arm.mjs
 
 A machine does one job at a time. While it is busy, it does not bid.
 
+## Talk to the operator
+
+`work` also receives the job's [encrypted room](/concepts/rooms), and a signal that says when to stop:
+
+```js
+work: async (task, progress, room, signal) => {
+  room.onMessage(({ kind, body, from }) => console.log(from, 'says', body.text))
+  room.location({ x: 1.2, y: 0.4 }) // stays on the robot until the operator has paired
+
+  for (const step of steps) {
+    if (signal.aborted) break // RoboMesh took the job back
+    await step()
+  }
+  return { summary: 'Picked 12 items' }
+},
+```
+
+What you pass to `progress` goes to the room too. With no room these calls do nothing, so you do not have to check. When `signal` is aborted, bring the machine to a safe stop.
+
 ## Answer disputes
 
 Without an `answer` function, the connector refuses every dispute, and RoboMesh decides. Add one to choose for yourself:
@@ -55,6 +74,7 @@ await runAgent({
 | Name | Default | Use |
 | --- | --- | --- |
 | `ROBOMESH_URL` | `https://robomesh.vercel.app` | The RoboMesh site |
+| `ROBOMESH_ROOMS` | on | `off` to work without [encrypted rooms](/concepts/rooms) |
 | `AGENT_KEY_FILE` | `.<name>.agent.key` | The agent's key. Never share or commit it |
 | `AGENT_KIND` | none | `device`, `simulator` or `software` |
 | `POLL_MS` | `3000` | How often it looks for work |
