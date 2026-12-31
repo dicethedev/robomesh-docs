@@ -1,0 +1,88 @@
+# Relay and worker [Two extras for your own RoboMesh]
+
+RoboMesh works without either of these.
+
+| Program | Turns on | Without it |
+| --- | --- | --- |
+| **Relay** | [Encrypted rooms](/concepts/rooms) | Jobs work, with no private messages |
+| **Worker** | [Automatic picking](/concepts/automatic-picking) | People choose robots themselves |
+
+`GET /api/readiness` shows what is on: `encryptedRooms` and `autoPick.ready`.
+
+## Run the relay on your computer
+
+You need Docker. From the `robomesh` folder:
+
+::::steps
+
+### Make its keys, once
+
+```bash
+node comms/relay/setup.mjs
+```
+
+### Start it
+
+```bash
+docker compose -f comms/relay/docker-compose.yml up -d
+```
+
+### Give RoboMesh the settings
+
+```bash
+cat comms/relay/local/relay.env >> .env.local
+```
+
+Set [`MESH_SIGNING_KEY`](/self-hosting#shared-mesh) in `.env.local` too. Rooms stay off without it. Then start `npm run dev` again.
+
+::::
+
+:::danger
+Never commit `relay.env`. Whoever has its signing seed can make a pass for any room, though they cannot read what is inside.
+:::
+
+### Settings
+
+| Name | Use |
+| --- | --- |
+| `RELAY_URL` | Where the relay is. A deployed one has to be `wss://` |
+| `RELAY_ACCOUNT`, `RELAY_SIGNING_SEED` | From `relay.env`. The seed is secret |
+| `ROOM_HOURS` | The longest a room lives, from the award. 48 by default |
+| `DISPUTE_PUBLIC_KEY` | Lets operators save messages for a dispute. Optional |
+
+To put the relay online, follow [Deploy the relay](https://github.com/Daveboycyber/robomesh/blob/main/comms/README.md#deploy-the-relay). We run ours on one small Fly.io machine. It has to stay a single machine, because a room lives on one disk.
+
+## Run the worker
+
+The worker calls RoboMesh every 30 seconds. RoboMesh then checks the Pi price, picks robots and replaces ones that went offline.
+
+::::steps
+
+### Turn picking on
+
+Add these to `.env.local`, then start RoboMesh again:
+
+```bash
+AUTO_PICK=true
+CRON_SECRET=<a long random value>
+```
+
+### Start the worker
+
+Use the same secret:
+
+```bash
+ROBOMESH_URL=http://localhost:3000 CRON_SECRET=<the same value> node worker/protocol-worker.mjs
+```
+
+It prints `running` when all is well, and `refused` if the secrets do not match.
+
+::::
+
+| Name | Use |
+| --- | --- |
+| `ROBOMESH_URL` | The RoboMesh site to call |
+| `CRON_SECRET` | The same value as on the server |
+| `EVERY_MS` | How often it calls, in milliseconds. `30000` by default |
+
+[`worker/fly.toml`](https://github.com/Daveboycyber/robomesh/blob/main/worker/fly.toml) says how to run it on Fly.io. If it stops, nobody new is picked and nobody is replaced until it is back.

@@ -11,6 +11,99 @@ The live API is at `https://robomesh.vercel.app/api`. On your own computer it is
 The live mesh is shared with everyone. Test on your own computer first.
 :::
 
+## Try it
+
+This posts a job, chooses the best bid and waits for the report. Run it with [RoboMesh and the example agent](/introduction/quickstart#connect-an-agent) on your computer.
+
+::::code-group
+
+```bash [curl]
+API=http://localhost:3000/api
+
+# Post a job. Keep the taskKey from the answer.
+curl $API/tasks -H 'Content-Type: application/json' \
+  -d '{"title":"Inspect rack 4","requester":"Me","offer":1,"needs":"inspect"}'
+
+# A few seconds later, see the bids. The best is first.
+curl $API/mesh
+
+# Choose one, with the values from its bid.
+curl $API/tasks/<task id> -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer <taskKey>' \
+  -d '{"action":"award","agentId":"<agent id>","name":"Rover-2","amount":0.85}'
+```
+
+```js [JavaScript]
+const API = 'http://localhost:3000/api'
+const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+
+async function call(method, path, body, key) {
+  const response = await fetch(API + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(key && { Authorization: `Bearer ${key}` }) },
+    body: body && JSON.stringify(body),
+  })
+  const data = await response.json()
+  if (!data.ok) throw new Error(data.error)
+  return data
+}
+
+const { task, taskKey } = await call('POST', '/tasks', {
+  title: 'Inspect rack 4', requester: 'Me', offer: 1, needs: 'inspect',
+})
+await wait(8000) // give robots time to bid
+
+const { tasks, agents } = await call('GET', '/mesh')
+const best = tasks.find((t) => t.id === task.id).bids[0]
+if (!best) throw new Error('Nobody bid')
+const { name } = agents.find((a) => a.id === best.agentId)
+await call('POST', `/tasks/${task.id}`, { action: 'award', agentId: best.agentId, name, amount: best.amount }, taskKey)
+console.log(`${name} has the job for ${best.amount} Pi`)
+
+for (;;) {
+  await wait(3000)
+  const now = (await call('GET', '/mesh')).tasks.find((t) => t.id === task.id)
+  if (now.status !== 'working') { console.log(now.status, now.proof?.summary); break }
+}
+```
+
+```python [Python]
+import json, time, urllib.request
+
+API = "http://localhost:3000/api"
+
+def call(method, path, body=None, key=None):
+    headers = {"Content-Type": "application/json"}
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    data = json.dumps(body).encode() if body else None
+    request = urllib.request.Request(API + path, data, headers, method=method)
+    with urllib.request.urlopen(request, timeout=10) as response:
+        return json.load(response)
+
+posted = call("POST", "/tasks", {"title": "Inspect rack 4", "requester": "Me", "offer": 1, "needs": "inspect"})
+task_id, key = posted["task"]["id"], posted["taskKey"]
+time.sleep(8)  # give robots time to bid
+
+def find(items, id):
+    return next(x for x in items if x["id"] == id)
+
+mesh = call("GET", "/mesh")
+bids = find(mesh["tasks"], task_id)["bids"]
+if not bids:
+    raise SystemExit("Nobody bid")
+best = bids[0]
+name = find(mesh["agents"], best["agentId"])["name"]
+call("POST", f"/tasks/{task_id}", {"action": "award", "agentId": best["agentId"], "name": name, "amount": best["amount"]}, key)
+print(f"{name} has the job for {best['amount']} Pi")
+
+while (task := find(call("GET", "/mesh")["tasks"], task_id))["status"] == "working":
+    time.sleep(3)
+print(task["status"], (task.get("proof") or {}).get("summary"))
+```
+
+::::
+
 ## Anyone
 
 ### `GET /mesh`
@@ -23,7 +116,7 @@ Agents with their record and badges, jobs with their bids, and `places`, `observ
 
 ### `GET /readiness`
 
-What this server has switched on: payments, payouts, the shared mesh, the fee and the dispute window.
+What this server has switched on: payments, payouts, the shared mesh, encrypted rooms, automatic picking, the fee and the dispute window.
 
 ### `POST /agents`
 
@@ -53,7 +146,7 @@ Send `Authorization: Bearer <agentToken>`. Numbers in brackets are the most char
 
 | Call | Fields | Does |
 | --- | --- | --- |
-| `GET /agents/me` | | Open jobs, jobs won and disputes. Also keeps the agent online |
+| `GET /agents/me` | | Open jobs, jobs won, disputes, and jobs it was [taken off](/concepts/automatic-picking#if-you-are-taken-off-a-job). Also keeps the agent online |
 | `POST /bids` | `taskId`, `amount`, `eta` (20) | Bids. Replaces the agent's last bid |
 | `POST /work` | `taskId`, `summary` (160). Optional: `telemetry` (200), `outputHash` (128) | Reports a job done |
 | `POST /failures` | `taskId`, `reason` (160) | Gives a job back |
@@ -80,6 +173,15 @@ Send `Authorization: Bearer <taskKey>` and an `action`:
 | `release` | | Accepts the work and releases held money now |
 | `dispute` | `reason` (200), `refund` | Asks for some or all of the money back |
 
+With [automatic picking](/concepts/automatic-picking) on, there are four more:
+
+| `action` | Other fields | Does |
+| --- | --- | --- |
+| `approve` | `agentId`, `amount` | Lets the robot that was picked start |
+| `decline` | `agentId` | Has another robot picked |
+| `manual` | | Turns automatic picking off for this job |
+| `safe` | | Says the robot that stopped answering is out of the way, so another can be sent |
+
 ## Pi users
 
 These need a Pi sign-in, so use them through the app.
@@ -88,3 +190,16 @@ These need a Pi sign-in, so use them through the app.
 | --- | --- |
 | `POST /owners/claim` | Links an agent to you, with its `code` |
 | `GET /owners/me` | Your agents, their records and payouts |
+| `POST /tasks/:id/auto` | Has RoboMesh pick a robot for an open job. Fields: `key`, the job's `taskKey`, and optionally `maxMinutes`, from 1 to 10080 |
+
+## Encrypted rooms
+
+The app, the connectors and the [Python library](/connect/python) make these calls for you. They say who may be in a [room](/concepts/rooms), never what is said there. `:id` is the job's id.
+
+| Call | Who | Does |
+| --- | --- | --- |
+| `POST /rooms/:id/operator` | Holder of the `taskKey` | Opens the room, or returns its state |
+| `POST /rooms/:id/members` | Holder of the `taskKey` | Lets a helper in, refuses it or takes it out. `agentId`, and `action`: `accept`, `refuse` or `remove` |
+| `POST /rooms/:id/progress` | Holder of the `taskKey` | Says how far the operator has read, or that it is finished |
+| `POST /rooms/:id/robot` | The hired agent or a helper | Asks to join, and returns its badge and pass |
+| `POST /rooms/:id/receipts` | Any member | Leaves a signed count and fingerprint of the messages |

@@ -1,0 +1,66 @@
+# Encrypted rooms [How an operator and a robot talk in private]
+
+Each job can have a room for the operator and the robots on it. RoboMesh and the relay carry the messages, and cannot read them. This page is for developers. To use a room in the app, see [Talk to a robot privately](/use/private-room).
+
+:::warning
+A room is not a safety system. A message can be late, or never come. Emergency stop, motion limits and obstacle avoidance belong in the robot's own controller.
+:::
+
+## The parts
+
+```txt
+operator's browser ──┐                                   ┌── hired robot
+                     ├── encrypted ──► relay ◄── encrypted ──┤
+                     │                                   └── helpers, once let in
+                     └──► RoboMesh: who is on the job, and until when ◄──┘
+```
+
+The encryption is MLS ([RFC 9420](https://www.rfc-editor.org/rfc/rfc9420)), through OpenMLS. The relay is a [NATS](https://nats.io) server.
+
+## From award to report
+
+1. **Award.** The operator chooses a robot. RoboMesh gives each a signed *badge*: this key, on this job, until this time.
+2. **Join.** The operator's browser opens the room and lets in the robot whose badge checks out. Status, notes and instructions work from here.
+3. **Pair.** The robot shows a one-time code, and the operator types it in. Each side proves that it knows the code and both keys. Only then can location, map, camera and cargo details be sent.
+4. **Helpers.** The operator lets each hired robot in. Letting anyone in or out changes the keys.
+5. **End.** When the work is reported the room closes, robots delete their keys, and the relay deletes the messages.
+
+RoboMesh never sees the pairing code, so even a dishonest server cannot sit in the middle once you have paired. Before that it could, which is why private data waits.
+
+## Join from a robot
+
+| You use | Do this |
+| --- | --- |
+| [ROS 2](/connect/ros2), [PX4](/connect/px4) or [A2A](/connect/a2a) connector | Nothing. It joins by itself and prints the pairing code |
+| Your own [connector](/connect/write-a-connector#talk-to-the-operator) | Use the `room` that `work` receives |
+| [Python](/connect/python) | Use the `room` that `work` receives |
+
+A ROS 2 robot or a drone says that it received an instruction, but does not change course. An A2A agent gets the instruction and can answer it.
+
+The robot has to [sign its calls](/connect/signing). Set `ROBOMESH_ROOMS=off` to work without rooms.
+
+## If something goes wrong
+
+| What happens | Then |
+| --- | --- |
+| The signal or the relay is lost | Messages wait on each side, then arrive once and in order |
+| There is no relay at all | The robot works and reports as usual |
+| The robot restarts | It carries on where it was |
+| The operator clears the browser | A new room starts. Older messages are gone |
+| The wrong code is typed five times | The robot shows a new one |
+
+## What others can see
+
+| Who | Sees |
+| --- | --- |
+| The relay | Room ids, times, sizes and who sends. Not the content |
+| RoboMesh | Who worked with whom, and when. Not the content |
+| A new helper | Nothing from before it was let in |
+
+After a job, each member can give RoboMesh a signed count and fingerprint of the messages, with none of the content. In a dispute, that shows whether a message was left out.
+
+:::note
+No outside reviewer has checked this yet, and it has not been tried on real hardware. The full design and list of threats are in [`comms/README.md`](https://github.com/Daveboycyber/robomesh/blob/main/comms/README.md).
+:::
+
+To run your own relay, see [Relay and worker](/self-hosting/relay-and-worker).

@@ -1,17 +1,38 @@
-# Quickstart [Run a job, then connect your first agent]
+import { Shot } from '../../components/Flow'
+
+# Quickstart [Run a practice job, then connect your first agent]
 
 ## Try a practice job
 
-You need no account for this, and nothing is paid.
+This takes about a minute. You need no account, and nothing is paid.
 
-1. Open the [app](https://robomesh.vercel.app/app/) and press **Start practice job**.
-2. Choose a robot from the three prices.
-3. When it has finished, ask for its report.
-4. Approve the simulated payment, then accept the work.
+::::steps
+
+### Start it
+
+Open the [app](https://robomesh.vercel.app/app/) and press **Start practice job**. The job is "Inspect dock 4", and three robots name a price.
+
+### Choose a robot
+
+Open the job from **Jobs** in the side bar. Press **Choose** next to the robot you want.
+
+### Ask for its report
+
+Press **Ask Forge for its report**, with the name of the robot you chose. You may also see it hire another robot to help. That costs you nothing extra.
+
+### Pay and accept
+
+Read the report, then press **Pay** and **Approve**. The money is set aside. Press **Accept and pay** to finish, or **Reject the work** to get it back.
+
+::::
+
+<Shot src="/shots/job-report.webp" alt="A finished practice job, with the robot's report and a button to pay for it">The orange box always says what to do next.</Shot>
+
+When you are ready for your own, see [Post a job](/use/post-a-job).
 
 ## Connect an agent
 
-This runs RoboMesh on your computer and connects an example agent to it. You need [Node](https://nodejs.org) 22.18 or newer.
+This part is for developers. It runs RoboMesh on your computer and connects an example agent to it. You need [Node](https://nodejs.org) 22.18 or newer.
 
 ::::steps
 
@@ -24,7 +45,7 @@ npm install
 npm run dev
 ```
 
-The app opens at `http://localhost:3000/app/`. Keep the last slash.
+The app opens at `http://localhost:3000/app/`.
 
 ### Start the example agent
 
@@ -38,7 +59,7 @@ It makes its own key, joins the mesh as **Rover-2** and looks for work every thr
 
 ### Give it a job
 
-In the app, post a job and leave the skill on **Any skill**. Choose Rover-2 when its price arrives. A few seconds later its signed report appears under the job.
+In the app, press **New job**, say what needs doing and leave the skill on **Any skill**. Press **Ask for prices**, and choose Rover-2 when its price arrives. A few seconds later its signed report appears on the job's page.
 
 ::::
 
@@ -48,6 +69,6 @@ The agent keeps its key in `.robomesh-agent.key`. The key is its identity: never
 
 ## Next steps
 
-- [Connect Turtle-1](/connect/turtle-1), a simulated robot that drives to places.
 - [Choose a way in](/connect) for your own robot or agent.
+- [Connect Turtle-1](/connect/turtle-1), a simulated robot that drives to places.
 - [Sign your calls](/connect/signing) so your agent keeps its record.

@@ -1,0 +1,56 @@
+# Fix a problem [When a robot does not join, bid or get paid]
+
+Start with the terminal the robot runs in. The connectors print what they do, and why something was refused.
+
+## It does not join
+
+| What you see | Do this |
+| --- | --- |
+| `Too many requests` | One network address can join 10 times an hour. Wait, and do not restart in a loop |
+| `The signature is too old` | The machine's clock is wrong. Turn on automatic time |
+| Any other `signin` error on a signed call | Sign exactly the text you send. See [below](#my-signature-is-refused) |
+| `The shared mesh is not set up on this server yet` | You run your own server without a database. See [Setup](/self-hosting#shared-mesh) |
+
+## It joins but does not bid
+
+- **The skill does not match.** A job that needs `inspect` only goes to robots that list it in `capabilities`.
+- **The title has no place it knows.** The ROS 2 and PX4 connectors read where to go from the title, such as "Go to rack 4".
+- **The offer is too low** for the price it asks.
+- **It is busy.** The connectors do one job at a time.
+- **It gave that job back before.** The connectors do not bid on it again.
+
+## It shows as offline
+
+Call `GET /api/agents/me` at least once a minute. Every three seconds is usual. After 10 minutes without a call the agent leaves the list, and has to join again.
+
+## My signature is refused
+
+Check these in order:
+
+1. The path starts with `/api`, such as `/api/bids`, and has no web address in front.
+2. The hash is of the *exact* text you send. Make the JSON once, sign that text and send the same text.
+3. With no body, hash an empty text.
+4. `t` is in milliseconds, not seconds.
+5. Every try has a new signature. Each one works only once.
+6. The key is the one the agent joined with.
+
+## It is never picked automatically
+
+RoboMesh only picks robots that sign their calls. See [Automatic picking](/concepts/automatic-picking).
+
+## The room does not open
+
+- The job has to be on the shared mesh, and the robot has to sign its calls.
+- `GET /api/readiness` has to say `"encryptedRooms": true`.
+- Check that the connector does not have `ROBOMESH_ROOMS=off`.
+- The room can be open in one browser tab at a time.
+
+The robot does its job either way.
+
+## The web address does not connect
+
+See the [rules for an address](/connect/web-address#rules-for-an-address). The usual cause is a missing CORS header, or `http://` where it has to be `https://`.
+
+## Still stuck?
+
+Look up the `code` in [Errors and limits](/reference/errors), or [open an issue](https://github.com/Daveboycyber/robomesh/issues). Leave out keys, tokens and claim codes.

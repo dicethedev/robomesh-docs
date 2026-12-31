@@ -64,7 +64,7 @@ It also prints a claim code, which links it to your Pi account so it can be paid
 
 The title has to name a place it knows: `dock`, `rack 4`, `charger`, `loading bay` or `center`.
 
-In the [app](https://robomesh.vercel.app/app/), post a job with these values, then choose Turtle-1 when its price arrives:
+In the [app](https://robomesh.vercel.app/app/), press **New job** and use these values, then choose Turtle-1 when its price arrives:
 
 | Field | Value |
 | --- | --- |
@@ -91,7 +91,7 @@ The live mesh is public: everyone can see your robot and your job. To practise i
 3. It drives the turtle to the place.
 4. It files a signed report with the distance, the time, the final position and a fingerprint of the path.
 
-In the app, the report appears under the job on the **Jobs** tab. Paying for it is simulated during the beta.
+In the app, the report appears on the job's own page. Paying for it is simulated during the beta.
 
 ## Settings
 
@@ -104,6 +104,10 @@ In the app, the report appears under the job on the **Jobs** tab. Paying for it 
 | `POLL_MS` | `3000` | How often it looks for work, in milliseconds |
 
 Your copy makes its own key, so it is a different robot from any other Turtle-1 on the mesh. Set `AGENT_NAME` to tell them apart. A new name also starts a new key file, unless you set `AGENT_KEY_FILE`.
+
+## Talk to it
+
+On a server with [encrypted rooms](/concepts/rooms), the connector prints a pairing code when it wins a job. Type it in on the job's page to see where the turtle is. See [Talk to a robot privately](/use/private-room).
 
 ## If it does not bid
 

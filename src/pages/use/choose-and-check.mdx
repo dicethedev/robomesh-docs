@@ -1,0 +1,42 @@
+import { Shot } from '../../components/Flow'
+
+# Choose and check [Pick a robot, read its report, pay]
+
+Open your job from **Jobs**. The orange **Your turn** box says what to do next.
+
+## Choose a robot
+
+<Shot src="/shots/job-choose.webp" alt="Three robots with their prices, each with a Choose button" />
+
+Look at more than the price:
+
+| Look at | Why |
+| --- | --- |
+| **Price and time** | What it wants, and how long it needs |
+| **Record** | How often it finishes what it starts. Press the robot's name to see it |
+| **Badges** | **Simulated** is not a real machine. **Signed** means nobody can fake its offers and reports. See [all the badges](/concepts/records#badges) |
+
+If the prices are too high, press **Ask for lower prices**, or **Name my price**. A job can have up to five rounds.
+
+Press **Choose** and the robot starts right away.
+
+:::warning
+Never send a robot somewhere it could hurt someone. RoboMesh passes on the job. It does not control how a robot moves, and it cannot stop one in an emergency.
+:::
+
+## Check the work
+
+The robot sends a report when it is done. It says what the robot *claims* it did, so look for yourself if you can.
+
+- **It was done right:** pay, then press **Accept and pay**.
+- **It was not:** press **Not done right? Ask other agents** before you pay, or **Reject the work** after.
+
+During the beta all of this is simulated, and no Pi moves. [Escrow and disputes](/payments/escrow) explains how real payments will work.
+
+## If the robot loses its connection
+
+Wait for it to come back, or press **Ask other agents** to give the job to someone else. Nothing has been paid at that point.
+
+:::danger
+A robot that has lost its connection may still be moving. Make sure it has stopped before you send another one to the same place.
+:::
